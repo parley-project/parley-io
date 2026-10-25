@@ -118,8 +118,36 @@ public class DotStuffingOutputStream extends FilterOutputStream {
 
 	@Override
 	public void write(byte[] b, int off, int len) throws IOException {
-		for (int i = off; i < off + len; i++) {
-			write(b[i]);
+		java.util.Objects.checkFromIndexSize(off, len, b.length);
+		if (finished) {
+			throw new IOException("The content has been finished");
+		}
+		int end = off + len;
+		int i = off;
+		while (i < end) {
+			// in the middle of a line, a run up to the next line end goes out as it is
+			int j = i;
+			if (normalizeCr) {
+				if (!pendingCr && !lineStart) {
+					while (j < end && b[j] != '\r' && b[j] != '\n') {
+						j++;
+					}
+				}
+			} else if (prev != '\n') {
+				while (j < end && b[j] != '\n') {
+					j++;
+				}
+				if (j > i) {
+					prev = b[j - 1] & 0xff;
+				}
+			}
+			if (j > i) {
+				out.write(b, i, j - i);
+				lineStart = false;
+				i = j;
+			} else {
+				write(b[i++]);
+			}
 		}
 	}
 

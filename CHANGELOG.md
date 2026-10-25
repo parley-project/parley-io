@@ -6,6 +6,8 @@
 
 - `BufferedLineInput.readLine(max)` no longer counts the CR of a CRLF toward `max`: a line of
   exactly `max` bytes was refused when it ended in CRLF (but not in a bare LF).
+- `DotStuffingOutputStream.write(byte[], int, int)` writes the middle of a line as one block instead
+  of a byte at a time (the output is the same).
 
 ## parley-io 1.0.0 (2026-10-16)
 

@@ -122,4 +122,36 @@ public class TestDotStuffingOutputStream {
 		}
 		assertEquals(in.toString(), back.toString());
 	}
+
+	/** Writing in blocks (of any size) gives exactly what writing a byte at a time gives. */
+	@Test
+	public void blocksAndSingleBytesGiveTheSameOutput() throws IOException {
+		java.util.Random r = new java.util.Random(42);
+		byte[] alphabet = {'a', 'b', '.', '\r', '\n', ' ', (byte) 0xe9};
+		for (int round = 0; round < 500; round++) {
+			byte[] content = new byte[r.nextInt(200)];
+			for (int k = 0; k < content.length; k++) {
+				content[k] = alphabet[r.nextInt(alphabet.length)];
+			}
+			for (boolean normalize : new boolean[] {false, true}) {
+				ByteArrayOutputStream one = new ByteArrayOutputStream();
+				DotStuffingOutputStream a = new DotStuffingOutputStream(one, normalize);
+				for (byte b : content) {
+					a.write(b);
+				}
+				a.finish();
+				ByteArrayOutputStream blocks = new ByteArrayOutputStream();
+				DotStuffingOutputStream b = new DotStuffingOutputStream(blocks, normalize);
+				int at = 0;
+				while (at < content.length) {
+					int n = Math.min(content.length - at, 1 + r.nextInt(20));
+					b.write(content, at, n);
+					at += n;
+				}
+				b.finish();
+				assertEquals(new String(one.toByteArray(), StandardCharsets.ISO_8859_1),
+						new String(blocks.toByteArray(), StandardCharsets.ISO_8859_1), "normalize " + normalize);
+			}
+		}
+	}
 }
