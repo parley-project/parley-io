@@ -164,4 +164,23 @@ class TestBufferedLineInput {
 		}
 		assertArrayEquals(new byte[] { 5 }, sink2.toByteArray());
 	}
+
+	@Test
+	public void theCrOfCrlfDoesNotCountTowardTheLimit() throws IOException {
+		// exactly max bytes: accepted whether the line ends in CRLF or LF
+		BufferedLineInput in = input("12345\r\n12345\n123456\r\n123456\nok\r\n", false);
+		assertEquals("12345", str(in.readLine(5)));
+		assertEquals("12345", str(in.readLine(5)));
+		// one more is too long either way
+		assertThrows(LineTooLongException.class, () -> in.readLine(5));
+		assertThrows(LineTooLongException.class, () -> in.readLine(5));
+		assertEquals("ok", str(in.readLine(5)));
+	}
+
+	@Test
+	public void aLineOneOverTheLimitWithACrInsideIsTooLong() throws IOException {
+		BufferedLineInput in = input("1234\r5\r\nok\r\n", false);
+		assertThrows(LineTooLongException.class, () -> in.readLine(5));
+		assertEquals("ok", str(in.readLine(5)));
+	}
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## parley-io 2.0.0 (unreleased)
+
+### Fixed
+
+- `BufferedLineInput.readLine(max)` no longer counts the CR of a CRLF toward `max`: a line of
+  exactly `max` bytes was refused when it ended in CRLF (but not in a bare LF).
+
 ## parley-io 1.0.0 (2026-10-16)
 
 BjlIo is now **parley-io**, part of the Parley library family. It continues from BjlIo 1.1.0

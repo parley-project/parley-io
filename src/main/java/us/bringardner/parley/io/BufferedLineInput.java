@@ -125,7 +125,8 @@ public class BufferedLineInput {
 			}
 			boolean found = i < len;
 			pos = found ? i + 1 : len;
-			if (!discarding && partial.size() > max) {
+			// max + 1: the CR of a CRLF isn't part of the line
+			if (!discarding && partial.size() > max + 1L) {
 				discarding = true;
 				partial.reset();
 			}
@@ -139,6 +140,9 @@ public class BufferedLineInput {
 				int n = line.length;
 				if (n > 0 && line[n - 1] == '\r') {
 					n--;
+				}
+				if (n > max) {
+					throw new LineTooLongException(max);
 				}
 				return n == line.length ? line : Arrays.copyOf(line, n);
 			}
