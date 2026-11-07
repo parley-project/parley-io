@@ -100,4 +100,35 @@ public final class IoUtils {
 			}
 		};
 	}
+	/**
+	 * Decode bytes whose character set isn't known: as UTF-8 when they are valid UTF-8, otherwise
+	 * as ISO-8859-1 (Latin-1). Latin-1 maps every byte to a character, so nothing is lost. For
+	 * text written by people and tools that may use either (settings files, IRC messages).
+	 *
+	 * @param bytes the bytes
+	 * @return the text
+	 * @since 2.0.0
+	 */
+	public static String decodeUtf8OrLatin1(byte[] bytes) {
+		return decodeUtf8OrLatin1(java.nio.ByteBuffer.wrap(bytes));
+	}
+
+	/**
+	 * {@link #decodeUtf8OrLatin1(byte[])} for a buffer's bytes from its position to its limit; the
+	 * buffer isn't changed.
+	 *
+	 * @param bytes the bytes
+	 * @return the text
+	 * @since 2.0.0
+	 */
+	public static String decodeUtf8OrLatin1(java.nio.ByteBuffer bytes) {
+		try {
+			return java.nio.charset.StandardCharsets.UTF_8.newDecoder()
+					.onMalformedInput(java.nio.charset.CodingErrorAction.REPORT)
+					.onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT)
+					.decode(bytes.duplicate()).toString();
+		} catch (java.nio.charset.CharacterCodingException e) {
+			return java.nio.charset.StandardCharsets.ISO_8859_1.decode(bytes.duplicate()).toString();
+		}
+	}
 }

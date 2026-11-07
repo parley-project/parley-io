@@ -2,6 +2,11 @@
 
 ## parley-io 2.0.0 (unreleased)
 
+### Added (2026-11-07)
+
+- **`IoUtils.decodeUtf8OrLatin1(byte[])`** and **`(ByteBuffer)`**: text whose character set isn't known, read as
+  UTF-8 when it is valid UTF-8 and otherwise as ISO-8859-1, so no byte is lost.
+
 ### Fixed
 
 - `BufferedLineInput.readLine(max)` no longer counts the CR of a CRLF toward `max`: a line of

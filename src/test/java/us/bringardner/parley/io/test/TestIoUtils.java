@@ -51,4 +51,17 @@ public class TestIoUtils {
 		assertEquals(4, closed.get(), "A failure doesn't stop the rest being closed");
 		IoUtils.closeQuietly((AutoCloseable[]) null);
 	}
+	@Test
+	public void decodeUtf8OrLatin1() {
+		// Valid UTF-8 is read as UTF-8
+		assertEquals("caf\u00e9", IoUtils.decodeUtf8OrLatin1("caf\u00e9".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+		// Not UTF-8 (a lone 0xE9): Latin-1, every byte kept
+		assertEquals("caf\u00e9", IoUtils.decodeUtf8OrLatin1(new byte[] {'c', 'a', 'f', (byte) 0xE9}));
+		assertEquals("", IoUtils.decodeUtf8OrLatin1(new byte[0]));
+		// A buffer: position to limit, and the buffer isn't changed
+		java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap("xxabc".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		b.position(2);
+		assertEquals("abc", IoUtils.decodeUtf8OrLatin1(b));
+		assertEquals(2, b.position());
+	}
 }
